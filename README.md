@@ -6,7 +6,7 @@ You are a fox in a blue coat on a court by the sea. Light the four pads in the r
 
 **[Play it in your browser](https://sun-court-366a0d0a0d.vercel.app)**
 
-Sun Court is a small 3D game made with [ORC BLOOD](https://github.com/TheOrcDev/orc-blood), an open-source game engine for coding agents ([orcblood.dev](https://www.orcblood.dev)). This is its whole source: take it apart, change it, or make another game out of it.
+Sun Court is a 3D game made with [ORC BLOOD](https://github.com/TheOrcDev/orc-blood), an open-source game engine for coding agents ([orcblood.dev](https://www.orcblood.dev)). This is its whole source: take it apart, change it, or make another game out of it.
 
 ## Keys
 | Key | What it does |
