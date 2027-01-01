@@ -1,10 +1,10 @@
 # Blood is not Rust or TypeScript
 
-ORC BLOOD pins **Blood 0.0.23**. Statements go one per line (`;` is optional, or separates statements on one line), comments are `//` and `///` only (no `/* */`), and there are no imports. Every `blood ok` block below passes `blood check` and every `blood fail <reason>` block fails with that diagnostic.
+ORC BLOOD pins **Blood 0.0.26**. Statements go one per line (`;` is optional, or separates statements on one line), comments are `//` and `///` only (no `/* */`), and there are no imports. Every `blood ok` block below passes `blood check` and every `blood fail <reason>` block fails with that diagnostic.
 
 ## Ask the compiler first
 
-Inside a game folder, `blood` is not on `PATH`; read docs and signatures through `orc blood` (`map` and `show` require a package directory with a `.blood` source file):
+Inside a game folder, `blood` is not on `PATH`; read docs and signatures through `orc blood` (`map` and `show` from anywhere in the game's folder):
 
 ```sh
 orc blood guide list                  # all topics (std, language, ownership, effects, traps, testing, ffi, packages, perf)
@@ -128,6 +128,24 @@ Not (mixed integer widths):
 ```blood fail type_mismatch
 pub fn mix(a: u32, b: u64) -> u64 { a + b }
 ```
+Not (a list of plain numbers that is indexed at once; write the type on its first number, `[1u32, 2, 3][i]`):
+```blood fail has no type
+pub fn pick(i: u64) -> u32 { [1, 2, 3][i] }
+```
+Not (pairs of numbers out of an `if`, with types in the first branch only):
+```blood fail has no type
+pub fn place(left: bool) -> f32 {
+    let (x, y) = if left { (0.0f32, 2.0f32) } else { (1.0, 3.0) }
+    x + y
+}
+```
+Write (a type on every number, in both branches):
+```blood ok
+pub fn place(left: bool) -> f32 {
+    let (x, y) = if left { (0.0f32, 2.0f32) } else { (1.0f32, 3.0f32) }
+    x + y
+}
+```
 
 ### 6. Enum values need `.Variant` or `Enum.Variant` — never bare `Some` / `None`
 
@@ -222,7 +240,7 @@ pub fn check_pos(n: i64) fails { Bad } -> u64 {
 }
 ```
 
-### 11. No `std.io.println` — and no `std.sys.Stdio` inside browser game exports
+### 11. No `std.io.println` — and no `std.sys.Stdio` inside game exports
 
 Exported game functions may only need `extern service`, so `std.sys.Stdio` is refused in games. To inspect game state, report values in `numbers` and run `orc play --watch`. Use `dbg(expr)` only inside `blood test` (it prints nothing on Wasm or `--release`, and must be bound with `let _ = dbg(x)` if it is the last line of a test).
 
@@ -313,6 +331,33 @@ pub fn pick(xs: Vec<u64>, bias: u64) -> u64 {
 }
 ```
 
+**A small helper for one function, as in a mesh, is a `fn` beside it.** It gets what it needs as arguments. A closure kept in a `let` needs its type there, as `inc` above, and even then it may capture nothing, as `add_bias` shows. Without that type it is refused, whether it captures something or not.
+
+Write:
+```blood ok
+priv fn at(first: u32, wide: u64, row: u64, col: u64) -> u32 { first + (row * wide + col).to_u32() }
+pub fn strip(first: u32, wide: u64) -> Vec<u32> {
+    let out: Vec<u32> = []
+    for c in 1..wide {
+        for n in [at(first, wide, 0, c - 1), at(first, wide, 0, c), at(first, wide, 1, c)] { out.push(n) }
+    }
+    out
+}
+```
+Not:
+```blood fail unsupported closure
+pub fn strip(first: u32, wide: u64) -> Vec<u32> {
+    let at = { (row: u64, col: u64) -> u32 => first + (row * wide + col).to_u32() }
+    [at(0, 0), at(0, 1), at(1, 1)]
+}
+```
+```blood fail unsupported closure
+pub fn twice(x: u64) -> u64 {
+    let double = { (n: u64) -> u64 => n * 2 }     // captures nothing, but has no `: fn(u64) -> u64`
+    double(x)
+}
+```
+
 ### 15. No `dyn` trait objects and no arithmetic operator overloading
 
 Use an `enum`, `<T: Trait>`, or a `service` + `layer` for polymorphism, and named methods (`a.plus(b)` in `kit`) for vector math.
@@ -354,5 +399,39 @@ pub fn drain_ticks(steps: u64, fuel: u64) -> u64 {
         if i >= steps || left == 0 { break left }
         recur(i + 1, left - 1)
     }
+}
+```
+
+### 17. Split long fluent chains (expression nesting depth)
+
+Chaining more than some 500 builder calls in one expression (such as `.model(...)` and `.sound_file(...)` on `kit.about(...)`) hits Blood 0.0.26's expression nesting ceiling (`nesting exceeds maximum resolve depth`). Split the chain every ~200 calls by binding and reassigning a `let` variable (or pass a slice to `.add_models([...])`). Positional `.Model(n)` and `.Own(n)` indices stay the same.
+
+Write:
+```blood ok
+pub struct Bag { items: Vec<str> }
+pub fn Bag.add(move b: Bag, item: str) -> Bag { b.items.push(item.clone()); b }
+pub fn build_bag() -> Bag {
+    let b = Bag { items: [] }.add("a.glb").add("b.glb")
+    b = b.add("c.glb").add("d.glb")
+    b
+}
+```
+
+### 18. A bare name in a pattern's braces is always a new name
+
+`{ FULL }` in a pattern takes whatever is there and calls it `FULL`, also when there is a `const FULL`. With `is` nothing tells you: the test is then always true. To compare with the `const`, write `{ FULL: FULL }`. `.Some(FULL)` and `{ left: FULL }` compare, too.
+
+Write:
+```blood ok
+const FULL: u32 = 5
+pub enum Ammo { Left { FULL: u32 }, Out }
+pub fn is_full(a: Ammo) -> bool { a is .Left { FULL: FULL } }
+```
+Not:
+```blood fail unreachable_match_arm
+const FULL: u32 = 5
+pub enum Ammo { Left { FULL: u32 }, Out }
+pub fn is_full(a: Ammo) -> bool {
+    match a { .Left { FULL } => true, .Left { .. } => false, .Out => false }
 }
 ```

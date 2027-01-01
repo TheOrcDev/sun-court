@@ -20,13 +20,14 @@ Sun Court is a 3D game made with [ORC BLOOD](https://github.com/TheOrcDev/orc-bl
 You need a computer with a keyboard and a current Chrome, Edge or Brave. There is no version for phones yet.
 
 ## Run it from the source
-You need Linux on x86-64, a Mac with Apple silicon, or Windows 10 or 11 on x86-64, with Node 22 or newer and Git. First the engine's command, `orc` of ORC BLOOD 0.1.1, which also runs games with an older engine:
+You need Linux on x86-64, a Mac with Apple silicon, or Windows 10 or 11 on x86-64, with Node 22 or newer and Git. First the engine's command, `orc`:
 
 ```sh
-git clone --branch v0.1.1 https://github.com/TheOrcDev/orc-blood
+git clone https://github.com/TheOrcDev/orc-blood
 cd orc-blood
+git checkout -q v0.12.0          # the released version 0.12.0
 npm install -g ./cli             # makes the command `orc`; keep this folder
-orc doctor --install             # fetches the tools, about 470 MB (Windows: 940 MB)
+orc doctor --install             # fetches the tools, about 480 MB (Windows: 950 MB)
 cd ..
 ```
 
@@ -53,7 +54,7 @@ Made by Claude, a coding agent, as one of the two starter games of ORC BLOOD, wi
 
 The scripts for the models and the music are in the engine's repository: [starters/art](https://github.com/TheOrcDev/orc-blood/tree/v0.1.1/starters/art). The same game is there as the starter `arena`.
 
-The copy of the engine in `engine/` is older than ORC BLOOD 0.1.0: it is commit [200a66a](https://github.com/TheOrcDev/orc-blood/commit/200a66ac47a50067101b6df7204aab3d73d55e29), unchanged, the one that the game online was built with. So `orc check` passes, but also says `LOOK` and names `orc upgrade`: that is meant so. A newer engine changes some things in games; upgrade only if you want to go on from here.
+The copy of the engine in `engine/` is ORC BLOOD 0.12.0, unchanged, the one that the game online was built with.
 
 ## Licence
 Sun Court is under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), as you like. A few parts of the engine are taken from others and keep their own licence: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Who made what is in [CREDITS.md](CREDITS.md).

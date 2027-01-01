@@ -34,5 +34,7 @@
   "docs/sun-court.webp": {"from":"made here","licence":"MIT OR Apache-2.0"},
   "engine/LICENSE-APACHE": {"from":"made here","licence":"Apache-2.0"},
   "engine/LICENSE-MIT": {"from":"made here","licence":"MIT"},
-  "engine/THIRD-PARTY-NOTICES.md": {"mentions":"the notices themselves, word for word","addresses":["ian@cygnus.com"]}
+  "engine/THIRD-PARTY-NOTICES.md": {"mentions":"the notices themselves, word for word","addresses":["ian@cygnus.com"]},
+  "engine/plain/surfaces/leaves.glb": {"from":"made here","licence":"MIT OR Apache-2.0","note":"made with Bloodshot for ORC BLOOD"},
+  "engine/plain/surfaces/limestone.glb": {"from":"made here","licence":"MIT OR Apache-2.0","note":"made with Bloodshot for ORC BLOOD"}
 }
