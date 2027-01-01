@@ -1,4 +1,4 @@
-/// Three Coins: get all three before the time is up, and don't fall off. As small as a whole game can be: it starts,
+/// Three Coins: get all three before the time is up, and don't fall off. A whole game: it starts,
 /// it can be won and lost, it starts again, and it can play itself.
 namespace game
 

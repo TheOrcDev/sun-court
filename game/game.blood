@@ -181,6 +181,8 @@ impl kit.Game for Play {
     }
 
     fn draw(g: Self, mut p: kit.Picture) {
+        // the court's stone is worked out from numbers, smooth and warm; the engine's own picture of limestone is coarser
+        p.pictured = false
         p.camera = g.show.camera(p.between)
         p.time = (g.show.clock.to_f32() - 1.0 + p.between) * kit.STEP
         court(mut p, g)
